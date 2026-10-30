@@ -1,0 +1,23 @@
+# The two packages MaterIA actually needs, pinned to the versions it was built and
+# tested against (2026-08-10).
+#
+# numpy, tqdm, safetensors and tokenizers are installed automatically as part of
+# `transformers`, so they are not listed here. The tool does NOT use pandas.
+#
+# If your laptop has no NVIDIA graphics card, install the much smaller CPU build of
+# PyTorch first -- see README, "Installing".
+torch==2.12.0
+transformers==5.9.0
+
+
+# ---------------------------------------------------------------------------
+# Optional packages are NOT listed here. There is one place they are declared --
+# the `[project.optional-dependencies]` table in pyproject.toml -- and one way to
+# install them:
+#
+#     pip install -e ".[excel]"   .xlsx input and output   (openpyxl)
+#     pip install -e ".[parquet]" .parquet input and output (pyarrow)
+#     pip install -e ".[all]"     both
+#
+# Two extra requirements-*.txt files used to say the same thing in a second place,
+# and drifted. Tested versions: openpyxl 3.1.5, pyarrow 24.0.0.

@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "materia-launcher"
+version = "1.0.0"
+description = "Score sentences on the 26 SASB General Issue Categories and join them to the industry's material categories."
+requires-python = ">=3.9"
+readme = "README.md"
+
+# TWO hard requirements, and both are unavoidable: the model is a PyTorch
+# transformer, so you need PyTorch to run it and transformers to load it.
+#
+# Everything else the tool uses is already installed by those two:
+#   numpy, tqdm, safetensors, tokenizers, huggingface-hub  <- required by transformers
+# and the tool reads and writes spreadsheets with the standard library's `csv`
+# module, so it does NOT need pandas.
+#
+# See tests/test_dependencies.py, which proves this by deleting every optional
+# package from the import system and running a full scoring job anyway.
+#
+# The transformers floor is 5.0, not 4.x, and the reason is a SILENT wrong answer
+# rather than a crash. scoring.py loads the encoder with `dtype=torch.float32`,
+# which the 4.x API spells `torch_dtype`; on 4.x the keyword is swallowed and the
+# fp16 tensors in a deberta-v3 checkpoint stay fp16, which on CPU is emulated and
+# measured over twelve times slower. That is the same defect class that produced
+# this project's four "collapsed" training arms, and it must not come back through
+# `pip install -e .`. requirements.txt pins the tested 5.9.0.
+dependencies = [
+    "torch>=2.1",
+    "transformers>=5.0",
+]
+
+[project.optional-dependencies]
+# Only needed to READ or WRITE .xlsx. Saving as CSV from Excel avoids it entirely.
+excel = ["openpyxl>=3.1"]
+# Only needed to READ or WRITE .parquet -- the format for files of millions of rows.
+parquet = ["pyarrow>=14"]
+# Everything, for a user who would rather not think about it.
+all = ["openpyxl>=3.1", "pyarrow>=14"]
+
+[project.scripts]
+materia-lite = "materia_core.cli:main_lite"
+materia-large = "materia_core.cli:main_large"
+materia-split = "materia_core.cli:main_split"
+
+[tool.setuptools]
+packages = ["materia_core"]
+
+[tool.setuptools.package-data]
+materia_core = ["data/*.csv", "data/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Both suites are ALSO runnable as scripts (`python tests/test_end_to_end.py`), which
+# is the form the README documents and the form a person reads. Two of their test
+# functions return a value the script runner passes to the next one; under pytest
+# that is only a style warning, and rewriting them would cost the readable report.
+filterwarnings = ["ignore::pytest.PytestReturnNotNoneWarning"]

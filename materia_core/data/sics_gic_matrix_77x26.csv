@@ -1,0 +1,78 @@
+sector,industry_code,industry_name,GHG,AQ,EM,WWM,WHMM,EI,HR,CP,DS,AA,PQ,CW,SP,LP,EHS,EDI,SCM,MSE,PICC,BE,CB,LRE,CIRM,SRM,PDLM,BMR
+Consumer Goods,CG-AA,"Apparel, Accessories & Footwear",0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0
+Consumer Goods,CG-AM,Appliance Manufacturing,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
+Consumer Goods,CG-BF,Building Products & Furnishings,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0
+Consumer Goods,CG-EC,E-Commerce,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0
+Consumer Goods,CG-HP,Household & Personal Products,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0
+Consumer Goods,CG-MR,Multiline and Specialty Retailers & Distributors,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0
+Consumer Goods,CG-TS,Toys & Sporting Goods,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0
+Extractives & Minerals Processing,EM-CM,Construction Materials,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0
+Extractives & Minerals Processing,EM-CO,Coal Operations,1,0,0,1,1,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,1
+Extractives & Minerals Processing,EM-EP,Oil & Gas – Exploration & Production,1,1,0,1,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,1,0,0,1
+Extractives & Minerals Processing,EM-IS,Iron & Steel Producers,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0
+Extractives & Minerals Processing,EM-MD,Oil & Gas – Midstream,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0
+Extractives & Minerals Processing,EM-MM,Metals & Mining,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,1,0,0,0
+Extractives & Minerals Processing,EM-RM,Oil & Gas – Refining & Marketing,1,1,0,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,1,0,1,0
+Extractives & Minerals Processing,EM-SV,Oil & Gas – Services,1,0,0,1,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,1,0,0,0
+Food & Beverage,FB-AB,Alcoholic Beverages,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,1,0
+Food & Beverage,FB-AG,Agricultural Products,1,0,1,1,0,0,0,0,0,0,1,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0
+Food & Beverage,FB-FR,Food Retailers & Distributors,1,0,1,0,1,0,0,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0
+Food & Beverage,FB-MP,"Meat, Poultry & Dairy",1,0,1,1,0,1,0,0,0,0,1,1,0,0,1,0,1,1,0,0,0,0,0,0,1,0
+Food & Beverage,FB-NB,Non-Alcoholic Beverages,1,0,1,1,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,1,0
+Food & Beverage,FB-PF,Processed Foods,0,0,1,1,0,0,0,0,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,1,0
+Food & Beverage,FB-RN,Restaurants,0,0,1,1,1,0,0,0,0,0,1,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0
+Food & Beverage,FB-TB,Tobacco,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+Financials,FN-AC,Asset Management & Custody Activities,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0,0,1,0
+Financials,FN-CB,Commercial Banks,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,0
+Financials,FN-CF,Consumer Finance,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+Financials,FN-EX,Security & Commodity Exchanges,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,0
+Financials,FN-IB,Investment Banking & Brokerage,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1,1,0
+Financials,FN-IN,Insurance,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,1,0
+Financials,FN-MF,Mortgage Finance,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0
+Health Care,HC-BP,Biotechnology & Pharmaceuticals,0,0,0,0,0,0,1,0,0,1,1,1,1,0,0,1,1,0,0,1,0,0,0,0,0,0
+Health Care,HC-DI,Health Care Distributors,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,1,0
+Health Care,HC-DR,Drug Retailers,0,0,1,0,0,0,0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Health Care,HC-DY,Health Care Delivery,0,0,1,0,1,0,0,0,1,1,1,1,1,0,1,1,0,0,1,1,0,0,0,0,0,0
+Health Care,HC-MC,Managed Care,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0
+Health Care,HC-MS,Medical Equipment & Supplies,0,0,0,0,0,0,0,0,0,1,1,0,1,0,0,0,1,0,0,1,0,0,0,0,1,0
+Infrastructure,IF-EN,Engineering & Construction Services,0,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0
+Infrastructure,IF-EU,Electric Utilities & Power Generators,1,1,0,1,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,1
+Infrastructure,IF-GU,Gas Utilities & Distributors,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1
+Infrastructure,IF-HB,Home Builders,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1
+Infrastructure,IF-RE,Real Estate,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0
+Infrastructure,IF-RS,Real Estate Services,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0
+Infrastructure,IF-WM,Waste Management,1,1,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1
+Infrastructure,IF-WU,Water Utilities & Services,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1
+Renewable Resources & Alternative Energy,RR-BI,Biofuels,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,1,0
+Renewable Resources & Alternative Energy,RR-FC,Fuel Cells & Industrial Batteries,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,1,0
+Renewable Resources & Alternative Energy,RR-FM,Forestry Management,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0
+Renewable Resources & Alternative Energy,RR-PP,Pulp & Paper Products,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0
+Renewable Resources & Alternative Energy,RR-ST,Solar Technology & Project Developers,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0
+Renewable Resources & Alternative Energy,RR-WT,Wind Technology & Project Developers,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,1,0
+Resource Transformation,RT-AE,Aerospace & Defence,0,0,1,0,1,0,0,0,1,0,1,0,0,0,0,0,0,1,0,1,0,0,0,0,1,0
+Resource Transformation,RT-CH,Chemicals,1,1,1,1,1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,1,0
+Resource Transformation,RT-CP,Containers & Packaging,1,1,1,1,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0
+Resource Transformation,RT-EE,Electrical & Electronic Equipment,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1,0,0,0,0,1,0
+Resource Transformation,RT-IG,Industrial Machinery & Goods,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,1,0
+Services,SV-AD,Advertising & Marketing,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0
+Services,SV-CA,Casinos & Gaming,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,0,0
+Services,SV-ED,Education,0,0,0,0,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+Services,SV-HL,Hotels & Lodging,0,0,1,1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0
+Services,SV-LF,Leisure Facilities,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0
+Services,SV-ME,Media & Entertainment,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0
+Services,SV-PS,Professional & Commercial Services,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0
+Technology & Communications,TC-ES,Electronic Manufacturing Services & Original Design Manufacturing,0,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,0,0,0,1,0
+Technology & Communications,TC-HW,Hardware,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,1,0
+Technology & Communications,TC-IM,Internet Media & Services,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0
+Technology & Communications,TC-SC,Semiconductors,1,0,1,1,1,0,0,0,0,0,0,0,0,0,1,1,0,1,0,0,1,0,0,0,1,0
+Technology & Communications,TC-SI,Software & IT Services,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0,1,0,0,1,0,0
+Technology & Communications,TC-TL,Telecommunication Services,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,0
+Transportation,TR-AF,Air Freight & Logistics,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,0,0,0,0,0,1,0,0,0
+Transportation,TR-AL,Airlines,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1,0,0,0
+Transportation,TR-AP,Auto Parts,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0
+Transportation,TR-AU,Automobiles,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0
+Transportation,TR-CL,Cruise Lines,1,1,0,0,0,1,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0
+Transportation,TR-CR,Car Rental & Leasing,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0
+Transportation,TR-MT,Marine Transportation,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,1,0,0,0
+Transportation,TR-RA,Rail Transportation,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,1,0,0,0
+Transportation,TR-RO,Road Transportation,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0

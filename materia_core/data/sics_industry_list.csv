@@ -1,0 +1,78 @@
+﻿industry_code,industry_name,sector,n_material_categories,material_categories
+CG-AA,"Apparel, Accessories & Footwear",Consumer Goods,3,PQ SCM MSE
+CG-AM,Appliance Manufacturing,Consumer Goods,2,PQ PDLM
+CG-BF,Building Products & Furnishings,Consumer Goods,4,EM PQ SCM PDLM
+CG-EC,E-Commerce,Consumer Goods,5,EM CP DS EDI PDLM
+CG-HP,Household & Personal Products,Consumer Goods,4,WWM PQ SCM PDLM
+CG-MR,Multiline and Specialty Retailers & Distributors,Consumer Goods,5,EM DS LP EDI PDLM
+CG-TS,Toys & Sporting Goods,Consumer Goods,2,PQ SCM
+EM-CM,Construction Materials,Extractives & Minerals Processing,9,GHG AQ EM WWM WHMM EI EHS CB PDLM
+EM-CO,Coal Operations,Extractives & Minerals Processing,9,GHG WWM WHMM EI HR LP EHS CIRM BMR
+EM-EP,Oil & Gas – Exploration & Production,Extractives & Minerals Processing,10,GHG AQ WWM EI HR EHS BE LRE CIRM BMR
+EM-IS,Iron & Steel Producers,Extractives & Minerals Processing,7,GHG AQ EM WWM WHMM EHS SCM
+EM-MD,Oil & Gas – Midstream,Extractives & Minerals Processing,5,GHG AQ EI CB CIRM
+EM-MM,Metals & Mining,Extractives & Minerals Processing,11,GHG AQ EM WWM WHMM EI HR LP EHS BE CIRM
+EM-RM,Oil & Gas – Refining & Marketing,Extractives & Minerals Processing,9,GHG AQ WWM WHMM EHS CB LRE CIRM PDLM
+EM-SV,Oil & Gas – Services,Extractives & Minerals Processing,8,GHG WWM WHMM EI EHS BE LRE CIRM
+FB-AB,Alcoholic Beverages,Food & Beverage,6,EM WWM SP SCM MSE PDLM
+FB-AG,Agricultural Products,Food & Beverage,7,GHG EM WWM PQ EHS SCM MSE
+FB-FR,Food Retailers & Distributors,Food & Beverage,9,GHG EM WHMM DS PQ CW SP LP SCM
+FB-MP,"Meat, Poultry & Dairy",Food & Beverage,10,GHG EM WWM EI PQ CW EHS SCM MSE PDLM
+FB-NB,Non-Alcoholic Beverages,Food & Beverage,8,GHG EM WWM CW SP SCM MSE PDLM
+FB-PF,Processed Foods,Food & Beverage,8,EM WWM PQ CW SP SCM MSE PDLM
+FB-RN,Restaurants,Food & Beverage,7,EM WWM WHMM PQ CW LP SCM
+FB-TB,Tobacco,Food & Beverage,2,CW SP
+FN-AC,Asset Management & Custody Activities,Financials,4,SP EDI BE PDLM
+FN-CB,Commercial Banks,Financials,5,DS AA BE SRM PDLM
+FN-CF,Consumer Finance,Financials,3,CP DS SP
+FN-EX,Security & Commodity Exchanges,Financials,3,BE SRM PDLM
+FN-IB,Investment Banking & Brokerage,Financials,4,EDI BE SRM PDLM
+FN-IN,Insurance,Financials,4,SP PICC SRM PDLM
+FN-MF,Mortgage Finance,Financials,2,SP PICC
+HC-BP,Biotechnology & Pharmaceuticals,Health Care,8,HR AA PQ CW SP EDI SCM BE
+HC-DI,Health Care Distributors,Health Care,5,GHG PQ CW BE PDLM
+HC-DR,Drug Retailers,Health Care,4,EM DS PQ CW
+HC-DY,Health Care Delivery,Health Care,11,EM WHMM DS AA PQ CW SP EHS EDI PICC BE
+HC-MC,Managed Care,Health Care,5,DS AA PQ CW PICC
+HC-MS,Medical Equipment & Supplies,Health Care,6,AA PQ SP SCM BE PDLM
+IF-EN,Engineering & Construction Services,Infrastructure,5,EI PQ EHS BE PDLM
+IF-EU,Electric Utilities & Power Generators,Infrastructure,9,GHG AQ WWM WHMM AA EHS CIRM SRM BMR
+IF-GU,Gas Utilities & Distributors,Infrastructure,3,AA CIRM BMR
+IF-HB,Home Builders,Infrastructure,4,EI EHS PDLM BMR
+IF-RE,Real Estate,Infrastructure,4,EM WWM PICC PDLM
+IF-RS,Real Estate Services,Infrastructure,2,BE PDLM
+IF-WM,Waste Management,Infrastructure,6,GHG AQ WHMM LP EHS BMR
+IF-WU,Water Utilities & Services,Infrastructure,7,EM WWM AA PQ MSE PICC BMR
+RR-BI,Biofuels,Renewable Resources & Alternative Energy,6,AQ WWM SCM LRE CIRM PDLM
+RR-FC,Fuel Cells & Industrial Batteries,Renewable Resources & Alternative Energy,4,EM EHS MSE PDLM
+RR-FM,Forestry Management,Renewable Resources & Alternative Energy,3,EI HR PICC
+RR-PP,Pulp & Paper Products,Renewable Resources & Alternative Energy,5,GHG AQ EM WWM SCM
+RR-ST,Solar Technology & Project Developers,Renewable Resources & Alternative Energy,6,EM WWM WHMM EI MSE PDLM
+RR-WT,Wind Technology & Project Developers,Renewable Resources & Alternative Energy,3,EHS MSE PDLM
+RT-AE,Aerospace & Defence,Resource Transformation,7,EM WHMM DS PQ MSE BE PDLM
+RT-CH,Chemicals,Resource Transformation,10,GHG AQ EM WWM WHMM HR EHS LRE CIRM PDLM
+RT-CP,Containers & Packaging,Resource Transformation,8,GHG AQ EM WWM WHMM PQ SCM PDLM
+RT-EE,Electrical & Electronic Equipment,Resource Transformation,6,EM WHMM PQ MSE BE PDLM
+RT-IG,Industrial Machinery & Goods,Resource Transformation,4,EM EHS MSE PDLM
+SV-AD,Advertising & Marketing,Services,3,CP SP EDI
+SV-CA,Casinos & Gaming,Services,4,EM CW EHS BE
+SV-ED,Education,Services,3,DS CW SP
+SV-HL,Hotels & Lodging,Services,5,EM WWM EI LP PICC
+SV-LF,Leisure Facilities,Services,3,EM PQ EHS
+SV-ME,Media & Entertainment,Services,3,CW SP CB
+SV-PS,Professional & Commercial Services,Services,3,DS EDI BE
+TC-ES,Electronic Manufacturing Services & Original Design Manufacturing,Technology & Communications,6,WWM WHMM LP EHS MSE PDLM
+TC-HW,Hardware,Technology & Communications,5,DS EDI SCM MSE PDLM
+TC-IM,Internet Media & Services,Technology & Communications,5,EM CP DS EDI CB
+TC-SC,Semiconductors,Technology & Communications,9,GHG EM WWM WHMM EHS EDI MSE CB PDLM
+TC-SI,Software & IT Services,Technology & Communications,6,EM CP DS EDI CB SRM
+TC-TL,Telecommunication Services,Technology & Communications,6,EM CP DS MSE CB SRM
+TR-AF,Air Freight & Logistics,Transportation,6,GHG AQ LP EHS SCM CIRM
+TR-AL,Airlines,Transportation,4,GHG LP CB CIRM
+TR-AP,Auto Parts,Transportation,6,EM WHMM PQ MSE CB PDLM
+TR-AU,Automobiles,Transportation,4,PQ LP MSE PDLM
+TR-CL,Cruise Lines,Transportation,7,GHG AQ EI PQ LP EHS CIRM
+TR-CR,Car Rental & Leasing,Transportation,2,PQ PDLM
+TR-MT,Marine Transportation,Transportation,6,GHG AQ EI EHS BE CIRM
+TR-RA,Rail Transportation,Transportation,5,GHG AQ EHS CB CIRM
+TR-RO,Road Transportation,Transportation,4,GHG AQ EHS CIRM

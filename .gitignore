@@ -1,0 +1,36 @@
+# Build and install churn.
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Virtual environments.
+.venv/
+venv/
+env/
+
+# Weights are NOT distributed through git. materia_core/version.py resolves a model
+# directory at run time; nothing under it belongs here.
+model/
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+
+# Run output. The scorer writes these next to whatever the user pointed it at, and the
+# examples are meant to be re-scorable, so a stray run must never become a diff.
+scored*.csv
+scored*.xlsx
+*_manifest.json
+*_materiality.csv
+
+# Editor and OS churn.
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Per-machine batch-size calibration (materia_core/calibration.py)
+calibration.json
