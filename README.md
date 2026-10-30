@@ -1,5 +1,7 @@
 # MaterIA — scoring sentences on the 26 SASB categories
 
+*[Version française](README.fr.md)*
+
 MaterIA reads a spreadsheet of sentences and adds, for every sentence:
 
 - a **score** for each of the 26 SASB General Issue Categories — how strongly the
