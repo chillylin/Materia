@@ -903,3 +903,27 @@ a research operation and is deliberately not exposed here.
 **The materiality matrix** was extracted from the IFRS Foundation's own Materiality
 Finder endpoints on 2026-08-10 — 77 industries, 26 categories, 421 material pairs.
 Provenance: `materia_core/data/SICS_MAPPING_PROVENANCE.md`.
+
+## 12. Citation
+
+If you use MaterIA in your research, please cite the paper:
+
+> Ma, Lin and Schiehll, Eduardo, MaterIA: A Fine-tuned Language Model for Measuring
+> Sentence-level Relevance to SASB Categories (November 16, 2026). Available at
+> SSRN: https://ssrn.com/abstract=7714298 or http://dx.doi.org/10.2139/ssrn.7714298
+
+```bibtex
+@misc{ma2026materia,
+  author       = {Ma, Lin and Schiehll, Eduardo},
+  title        = {{MaterIA}: A Fine-tuned Language Model for Measuring Sentence-level
+                  Relevance to {SASB} Categories},
+  year         = {2026},
+  month        = nov,
+  note         = {Available at SSRN: https://ssrn.com/abstract=7714298},
+  doi          = {10.2139/ssrn.7714298},
+  url          = {https://ssrn.com/abstract=7714298}
+}
+```
+
+Please also cite the DOI of the model version you used (section 8), so readers
+know which weights produced your scores.

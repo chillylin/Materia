@@ -988,3 +988,27 @@ délibérément pas proposé ici.
 **La matrice de matérialité** a été extraite des points d’accès du *Materiality
 Finder* de la Fondation IFRS le 2026-08-10 — 77 secteurs, 26 catégories, 421 paires
 matérielles. Provenance : `materia_core/data/SICS_MAPPING_PROVENANCE.md`.
+
+## 12. Citation
+
+Si vous utilisez MaterIA dans vos travaux, merci de citer l’article :
+
+> Ma, Lin and Schiehll, Eduardo, MaterIA: A Fine-tuned Language Model for Measuring
+> Sentence-level Relevance to SASB Categories (November 16, 2026). Available at
+> SSRN: https://ssrn.com/abstract=7714298 or http://dx.doi.org/10.2139/ssrn.7714298
+
+```bibtex
+@misc{ma2026materia,
+  author       = {Ma, Lin and Schiehll, Eduardo},
+  title        = {{MaterIA}: A Fine-tuned Language Model for Measuring Sentence-level
+                  Relevance to {SASB} Categories},
+  year         = {2026},
+  month        = nov,
+  note         = {Available at SSRN: https://ssrn.com/abstract=7714298},
+  doi          = {10.2139/ssrn.7714298},
+  url          = {https://ssrn.com/abstract=7714298}
+}
+```
+
+Merci de citer aussi le DOI de la version du modèle que vous avez utilisée
+(section 8), afin que les lecteurs sachent quels poids ont produit vos scores.
