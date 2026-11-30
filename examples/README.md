@@ -15,6 +15,17 @@
 materia-lite examples/example_cik.csv -o out.csv --lookup examples/example_lookup.csv
 ```
 
+The results go into a folder named after the output and the model version, e.g.
+`out_MaterIA-Lite-v1.0.0/`, as `out_MaterIA-Lite-v1.0.0.csv` and its `.manifest.json`.
+Keep the two files together.
+
+`example_paragraphs.csv` holds several sentences per row. MaterIA splits rows into
+sentences only when you ask:
+
+```bash
+materia-lite examples/example_paragraphs.csv -o paragraphs.csv --split-sentences
+```
+
 `example_lookup.csv` exists to show the file *format* — `identifier_type`,
 `identifier`, `sics_code`, and an optional `company_name`, one row per identifier, so
 a company with both a ticker and a CIK gets two rows. It covers two companies and is

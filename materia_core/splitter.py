@@ -209,14 +209,15 @@ def split_table(table, text_column):
     return out
 
 
-def split_file(source, text_column, output_path, quiet=True):
+def split_file(source, text_column, output_path, quiet=True, fmt=None):
     """Split a whole file of documents into a file of sentences, chunk by chunk.
 
     `source` is a tables.TableSource. A Parquet input keeps its column types,
     because the carried columns are copied row by row from the input's own
-    Arrow table. Returns a report dict.
+    Arrow table. `fmt` overrides the format the file name implies (the work
+    folder's split file has a MaterIA-only extension). Returns a report dict.
     """
-    fmt = tables.output_format(output_path)
+    fmt = fmt or tables.output_format(output_path)
     native = source.kind == "parquet" and fmt == "parquet"
     replaced = [c for c in (DOCUMENT_INDEX_COLUMN, SENTENCE_INDEX_COLUMN)
                 if c in source.columns]
@@ -306,8 +307,9 @@ def main(argv=None):
             print(message, flush=True)
 
     try:
-        if os.path.abspath(args.input) == os.path.abspath(args.output):
-            raise UserError("The output file would overwrite the input file. "
+        if tables.same_file(args.input, args.output):
+            raise UserError("The output file would overwrite the input file "
+                            f"(both names lead to {os.path.realpath(args.input)}). "
                             "Choose a different name with -o.")
         source = tables.TableSource(args.input)
         text_column = tables.resolve_text_column(tables.Table(source.columns),

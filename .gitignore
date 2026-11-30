@@ -11,9 +11,10 @@ dist/
 venv/
 env/
 
-# Weights are NOT distributed through git. materia_core/version.py resolves a model
-# directory at run time; nothing under it belongs here.
-model/
+# Weights are NOT distributed through git. Users put them in model/MaterIA-Large and
+# model/MaterIA-Lite (materia_core/version.py); only the folder's README is tracked.
+model/*
+!model/README.txt
 *.safetensors
 *.bin
 *.pt
@@ -24,6 +25,7 @@ model/
 scored*.csv
 scored*.xlsx
 *_manifest.json
+*.manifest.json
 *_materiality.csv
 
 # Editor and OS churn.

@@ -216,7 +216,11 @@ def test_full_run_without_optional_packages(model_dir):
                                      model_dir=model_dir, quiet=True)
             check("scored 2 rows with pandas/spacy/openpyxl blocked",
                   summary["rows_scored"] == 2)
-            check("wrote the output file", os.path.exists(out_path))
+            name = os.path.splitext(os.path.basename(summary["output"]))[0]
+            check("wrote the output file, into its own version-named folder",
+                  os.path.isfile(summary["output"])
+                  and name.startswith("out_MaterIA-")
+                  and os.path.basename(os.path.dirname(summary["output"])) == name)
             check("pandas was never imported during the run",
                   "pandas" not in sys.modules)
         finally:

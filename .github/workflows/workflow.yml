@@ -1,0 +1,74 @@
+# Publish MaterIA-SASB to PyPI when a GitHub release is published.
+#
+# Uses PyPI trusted publishing: no token is stored in GitHub. Once, before the
+# first release, register this workflow on PyPI as the trusted publisher of
+# MaterIA-SASB (pypi.org -> Your projects -> Publishing, or "pending publisher" for
+# a project not yet on PyPI) with
+#     owner: chillylin   repository: Materia   workflow: workflow.yml   environment: pypi
+# and create the environment "pypi" under the repository's Settings -> Environments.
+#
+# The release tag must be the program version with a "v": v1.0.0 for
+# LAUNCHER_VERSION = "1.0.0" in materia_core/version.py. The build stops otherwise,
+# so a file on PyPI always carries the version its manifests stamp.
+
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:        # builds and checks only; publishing needs a release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the sdist and the wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check --strict dist/*
+
+      - name: Check that the release tag is the program version
+        if: github.event_name == 'release'
+        run: |
+          version=$(python -c "import ast, pathlib; t = ast.parse(pathlib.Path('materia_core/version.py').read_text()); print(next(n.value.value for n in t.body if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'LAUNCHER_VERSION'))")
+          tag="${GITHUB_REF_NAME}"
+          echo "program version: $version   release tag: $tag"
+          test "$tag" = "v$version"
+
+      - name: Check that the wheel installs and starts
+        run: |
+          python -m venv /tmp/check
+          /tmp/check/bin/pip install --no-deps dist/*.whl
+          cd /tmp
+          /tmp/check/bin/python -c "import materia_core, materia_core.version as v; print('MaterIA-SASB', materia_core.__version__); assert v.MODEL_REGISTRY['large']['status'] == 'released'"
+          /tmp/check/bin/python -c "import importlib.resources as r; assert r.files('materia_core').joinpath('data/sics_gic_matrix_77x26.csv').is_file()"
+          test -x /tmp/check/bin/materia-large && test -x /tmp/check/bin/materia-lite && test -x /tmp/check/bin/materia-split
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/MaterIA-SASB/
+    permissions:
+      id-token: write        # trusted publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1

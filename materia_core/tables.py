@@ -25,6 +25,7 @@ remain for the small tables (lookup, materiality matrix, the splitter) that are
 read whole.
 """
 
+import codecs
 import csv
 import os
 import sys
@@ -176,7 +177,7 @@ class TableSource:
     otherwise.
     """
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str, kind: "str | None" = None) -> None:
         if not os.path.exists(path):
             raise UserError(
                 f"I cannot find the file '{path}'.\n"
@@ -184,19 +185,28 @@ class TableSource:
             )
         self.path = path
         suffix = os.path.splitext(path)[1].lower()
-        if suffix in EXCEL_SUFFIXES:
-            self.kind = "excel"
-        elif suffix in PARQUET_SUFFIXES:
+        # `kind` overrides the extension, for MaterIA's own files ("csv" or
+        # "parquet") whose extension no other program should recognise.
+        if kind == "parquet" or (kind is None and suffix in PARQUET_SUFFIXES):
             self.kind = "parquet"
+        elif kind is None and suffix in EXCEL_SUFFIXES:
+            self.kind = "excel"
         else:
             self.kind = "csv"
-            self.delimiter = "\t" if suffix in TSV_SUFFIXES else ","
+            self.delimiter = "\t" if kind is None and suffix in TSV_SUFFIXES else ","
         # How many input rows held more cells than the header has columns, counted
         # by the most recent full pass. See _csv_rows().
         self.overwide_rows = 0
         self.n_rows = None
+        # What the reader had to do to the bytes of a CSV (see _detect_encoding), and
+        # which worksheets of an Excel file were not read. Both go to the manifest.
+        self.encoding_report = None
+        self.sheet_read = None
+        self.sheets_skipped = []
         if self.kind == "csv":
-            self.encoding = _detect_encoding(path)
+            self.encoding_report = _detect_encoding(path)
+            self.encoding = self.encoding_report["encoding"]
+            self.encoding_errors = self.encoding_report["errors"]
             reader = self._csv_reader()
             header = next(reader, None)
             reader.close()
@@ -206,6 +216,8 @@ class TableSource:
         elif self.kind == "excel":
             workbook, rows = _excel_rows(path)
             header = next(rows, None)
+            self.sheet_read = workbook.sheetnames[0]
+            self.sheets_skipped = list(workbook.sheetnames[1:])
             workbook.close()
             if header is None:
                 _empty(path)
@@ -247,7 +259,8 @@ class TableSource:
             yield text, (arrow if native else None)
 
     def _csv_reader(self):
-        handle = open(self.path, newline="", encoding=self.encoding)
+        handle = open(self.path, newline="", encoding=self.encoding,
+                      errors=self.encoding_errors)
         try:
             yield from csv.reader(handle, delimiter=self.delimiter)
         finally:
@@ -292,26 +305,109 @@ def _empty(path):
     raise UserError(f"'{path}' is empty.")
 
 
-def _detect_encoding(path):
-    """The first encoding that decodes the WHOLE file.
+# A UTF-8 file with a few stray bytes from another encoding is common: one row
+# pasted from an old Windows file into an otherwise UTF-8 export. Each byte that is
+# not valid UTF-8 is read as the Windows-1252 character it most likely was
+# ("\xfc" -> "ü"), and only that byte: every valid UTF-8 character stays as it is.
+# Five byte values are undefined in Windows-1252 and are read as Latin-1.
+_STRAY_BYTE_HANDLER = "materia-stray-bytes"
 
-    utf-8-sig strips the byte-order mark Excel writes at the start of its CSVs;
-    without it the first column would be named '\ufeffcik' and match nothing. The
-    whole file is decoded once, in blocks, because a bad byte a million rows down
-    would otherwise surface halfway through a run.
+
+def _stray_bytes_as_cp1252(err):
+    bad = err.object[err.start:err.end]
+    text = "".join(bytes([b]).decode("cp1252", errors="ignore") or chr(b) for b in bad)
+    return text, err.end
+
+
+codecs.register_error(_STRAY_BYTE_HANDLER, _stray_bytes_as_cp1252)
+
+# How many line numbers of repaired lines the report keeps.
+_REPAIRED_LINES_SHOWN = 10
+
+
+def _detect_encoding(path):
+    """How to decode a CSV, decided from the WHOLE file before any row is read.
+
+    Returns a report: {"encoding", "errors", "repaired_bytes", "repaired_lines",
+    "note"}. The file is read once, in blocks, because a bad byte a million rows
+    down would otherwise surface halfway through a run.
+
+      * Valid UTF-8 throughout: read as UTF-8. utf-8-sig strips the byte-order mark
+        Excel writes; without it the first column would be named '\ufeffcik'.
+      * Mostly UTF-8 (it holds valid multi-byte UTF-8 characters) with some bytes
+        that are not: read as UTF-8, each stray byte read on its own as
+        Windows-1252, and the lines concerned are reported. Reading such a file
+        whole as Windows-1252 would turn every correct "é" in it into "Ã©".
+      * No multi-byte UTF-8 at all: a legacy Windows file, read as Windows-1252
+        (or Latin-1, which decodes any byte).
     """
-    for encoding in ("utf-8-sig", "cp1252", "latin-1"):
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as handle:
+            while handle.read(1 << 20):
+                pass
+        return {"encoding": "utf-8-sig", "errors": "strict", "repaired_bytes": 0,
+                "repaired_lines": [], "note": None}
+    except UnicodeDecodeError:
+        pass
+
+    valid_multibyte = repaired_bytes = 0
+    repaired_lines = []
+    n_repaired_lines = 0
+    with open(path, "rb") as handle:
+        for number, raw in enumerate(handle, start=1):
+            # surrogateescape turns each byte that is not valid UTF-8 into one lone
+            # surrogate, which valid UTF-8 can never produce, so counting them
+            # counts the stray bytes exactly. No state outside this function.
+            text = raw.decode("utf-8", errors="surrogateescape")
+            bad = sum(1 for ch in text if "\udc80" <= ch <= "\udcff")
+            if bad:
+                n_repaired_lines += 1
+                if len(repaired_lines) < _REPAIRED_LINES_SHOWN:
+                    repaired_lines.append(number)
+                repaired_bytes += bad
+            valid_multibyte += sum(1 for ch in text
+                                   if ord(ch) > 127 and not "\udc80" <= ch <= "\udcff")
+
+    if valid_multibyte:
+        note = (f"'{os.path.basename(path)}' is UTF-8 except for {repaired_bytes:,} "
+                f"byte{'s' if repaired_bytes != 1 else ''} on {n_repaired_lines:,} "
+                f"line{'s' if n_repaired_lines != 1 else ''} of the file (first: "
+                f"{', '.join(map(str, repaired_lines))}). Each of those bytes was "
+                f"read as the Windows-1252 character it most likely is; check "
+                f"those lines.")
+        return {"encoding": "utf-8-sig", "errors": _STRAY_BYTE_HANDLER,
+                "repaired_bytes": repaired_bytes, "repaired_lines": repaired_lines,
+                "repaired_line_count": n_repaired_lines, "note": note}
+
+    for encoding in ("cp1252", "latin-1"):
         try:
             with open(path, encoding=encoding, newline="") as handle:
                 while handle.read(1 << 20):
                     pass
-            return encoding
+            return {"encoding": encoding, "errors": "strict", "repaired_bytes": 0,
+                    "repaired_lines": [],
+                    "note": (f"'{os.path.basename(path)}' is not UTF-8; it was read "
+                             f"as {'Windows-1252' if encoding == 'cp1252' else 'Latin-1'}.")}
         except UnicodeDecodeError:
             continue
     raise UserError(
         f"I cannot work out the text encoding of '{path}'.\n"
         f"Open it in Excel and re-save it as 'CSV UTF-8'."
     )
+
+
+def same_file(a, b):
+    """True when two paths name the same file, through any symlink or hard link.
+
+    Comparing absolute paths misses /home/u -> /gpfs/u and hard links, and a
+    rename onto either destroys the user's file.
+    """
+    if os.path.realpath(a) == os.path.realpath(b):
+        return True
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
 
 
 def _excel_rows(path):
@@ -339,8 +435,7 @@ def _pyarrow():
         raise UserError(
             "Reading or writing Parquet files needs one extra package that is not\n"
             "installed. Install it with:\n"
-            "    pip install -e \".[parquet]\"\n"
-            "(or simply: pip install pyarrow)"
+            "    pip install pyarrow"
         )
 
 

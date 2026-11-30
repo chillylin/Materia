@@ -25,9 +25,12 @@ get a DIFFERENT ID. That is correct: their scores differ, if only slightly.
 
 THE SHORT FORM
 --------------
-Every output row carries the family name and the first SHORT_LENGTH hex digits,
-e.g. "MaterIA-Large 3f9a1c2b7d4e"; the run manifest carries the full ID and the
-per-file hashes, so a mismatch can be traced to the file that differs.
+Every output row carries the family, the published version and the first
+SHORT_LENGTH hex digits, e.g. "MaterIA-Large v1.0.0 (d40ccc383cdf)", or
+"MaterIA-Large unpublished (3f9a1c2b7d4e)" for weights that are not a release. The
+output folder and file names carry the same, e.g. "scored_MaterIA-Large-v1.0.0".
+The run manifest carries the full ID and the per-file hashes, so a mismatch can be
+traced to the file that differs.
 """
 
 import hashlib
@@ -35,7 +38,7 @@ import json
 import os
 
 from .tables import UserError
-from .version import model_info, published_as, resolve_model_dir
+from .version import download_instruction, model_info, published_as, resolve_model_dir
 
 ID_SCHEME = "materia-weights-id-v1"
 SHORT_LENGTH = 12
@@ -122,11 +125,18 @@ def identify(variant, parts, max_len):
     # materia-large), the stamp tells the truth about the weights.
     family = model_info(published["family"])["name"] if published else info["name"]
     short = weights_id[:SHORT_LENGTH]
+    version = published["version"] if published else None
     return {
         "family": family,
         "weights_id": weights_id,
         "short_id": short,
-        "stamp": f"{family} {short}",
+        "version": version,
+        # In every output row: the version a reader cites, and the ID that proves it.
+        "stamp": (f"{family} {version} ({short})" if version
+                  else f"{family} unpublished ({short})"),
+        # In the names of the output folder and files.
+        "label": (f"{family}-{version}" if version
+                  else f"{family}-unpublished-{short}"),
         "scheme": ID_SCHEME,
         "published": published,
         "family_mismatch": bool(published and published["family"] != variant),
@@ -139,7 +149,7 @@ def describe(identity):
     published = identity["published"]
     if published:
         return (f"{identity['stamp']}  = published {identity['family']} "
-                f"{published['version']}")
+                f"{published['version']}, DOI {published.get('doi')}")
     return (f"{identity['stamp']}  -- NOT a published release (a pre-release or "
             f"modified model)")
 
@@ -152,7 +162,7 @@ def main_identify(variant, model_dir=None, max_len=256):
     root = resolve_model_dir(variant, model_dir)
     if not os.path.isdir(root):
         raise UserError(f"I cannot find the model files for {info['name']}.\n"
-                        f"I looked in: {root}")
+                        f"I looked in: {root}\n\n" + download_instruction(variant))
     parts = {"ALL": root} if info["layout"] == "single26" else _resolve_dim5(root)
     identity = identify(variant, parts, max_len)
     print(f"model folder  {os.path.abspath(root)}")

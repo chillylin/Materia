@@ -209,36 +209,42 @@ def describe_hardware():
             "total_gb": props.total_memory / (1024 ** 3)}
 
 
-def check_hardware(variant, allow_slow=False):
-    """Refuse a model this machine cannot run, and say which one to run instead."""
+# MEASURED 2026-11-30 on an Intel i7-10700 (8 cores, 16 threads), no GPU,
+# --batch-size 32, 4,000 SEC sentences through the command: MaterIA-Large 589 s
+# (about 24,000 an hour, peak memory 5.0 GB), MaterIA-Lite 176 s (about 82,000 an
+# hour, 3.4 GB). The figures below are rounded down.
+CPU_SENTENCES_PER_HOUR = {"large": "20,000", "lite": "80,000"}
+
+
+def check_hardware(variant, use_cpu=False):
+    """Decide between the GPU and the processor. With use_cpu (--use-cpu) the run
+    uses the processor whatever the machine has. Without it, a model whose GPU
+    floor this machine does not meet stops and says what to do, so that a long
+    run on the processor is never started by surprise. Adds "use_cpu"."""
     info = model_info(variant)
     need = float(info.get("min_gpu_gb", 0.0))
-    if need <= 0.0:
-        return describe_hardware()
-
     hw = describe_hardware()
-    if hw["gpu"] and hw["total_gb"] >= need:
+    if use_cpu:
+        return dict(hw, use_cpu=True)
+    if need <= 0.0:
         return hw
-    if allow_slow:
+    if hw["gpu"] and hw["total_gb"] >= need:
         return hw
 
     if hw["gpu"]:
         have = f"this machine's GPU ({hw['name']}) has {hw['total_gb']:.1f} GB"
     else:
         have = "this machine has no usable GPU"
-    # Only offer the small model if it can actually be downloaded. Sending a user
-    # after weights that are not published yet is worse than no suggestion.
-    if model_info("lite").get("status") == "released":
-        alternative = ("Use the small model instead -- same 26 categories, same output "
-                       "file:\n    materia-lite <your file> -o <output file>\n\n")
-    else:
-        alternative = ""
+    speed = CPU_SENTENCES_PER_HOUR.get(variant, "")
     raise HardwareError(
-        f"{info['name']} needs about {need:.0f} GB of GPU memory, "
+        f"{info['name']} runs on a GPU with at least {need:.0f} GB of memory, "
         f"and {have}.\n\n"
-        f"{alternative}"
-        f"To run it here anyway, add --allow-slow.\n"
-        f"It will fall back to the processor and take hours rather than minutes."
+        f"It also runs on the processor: add --use-cpu. An 8-core desktop "
+        f"processor scores about {speed} sentences an hour; a laptop is usually "
+        f"slower.\n\n"
+        f"Or use the small model -- same 26 categories, same output file, about "
+        f"three times faster on a processor:\n"
+        f"    materia-lite <your file> -o <output file>"
     )
 
 
@@ -250,18 +256,20 @@ class MateriaScorer:
 
     def __init__(self, variant: str, model_dir: "str | None" = None,
                  device: "str | None" = None, max_len: int = 256,
-                 allow_slow: bool = False, quiet: bool = False) -> None:
+                 use_cpu: bool = False, quiet: bool = False) -> None:
         torch = _torch()
         if quiet:
             _silence_transformers()
         self.variant = variant
         self.info = model_info(variant)
-        self.hardware = check_hardware(variant, allow_slow=allow_slow)
+        self.hardware = check_hardware(variant, use_cpu=use_cpu)
 
         root = resolve_model_dir(variant, model_dir)
         self.root = root
         self.layout = self.info["layout"]
         self.max_len = max_len
+        if device is None and self.hardware.get("use_cpu"):
+            device = "cpu"
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
 
         if not os.path.isdir(root):
@@ -331,12 +339,17 @@ class MateriaScorer:
         try:
             return group.scores(texts, plan, progress=progress)
         except torch.cuda.OutOfMemoryError:
+            remedies = ["close whatever else is using the GPU, and run again "
+                        "(the same command resumes)",
+                        "score on the processor: add --use-cpu"]
+            if self.variant != "lite":
+                remedies.append("use the small model:  materia-lite <your file> "
+                                "-o <output>")
             raise HardwareError(
                 f"The GPU ran out of memory while running {self.info['name']}.\n\n"
                 f"It already halved its batches down to a single sentence, so the\n"
-                f"card is too small or too busy for this model. Two things to try:\n"
-                f"  1. use the small model:   materia-lite <your file> -o <output>\n"
-                f"  2. close whatever else is using the GPU, and run again\n"
+                f"card is too small or too busy for this model. To try:\n"
+                + "".join(f"  {i}. {r}\n" for i, r in enumerate(remedies, 1))
             )
 
 

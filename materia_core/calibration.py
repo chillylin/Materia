@@ -116,11 +116,8 @@ def log_path():
     explicit = os.environ.get("MATERIA_CALIBRATION_LOG")
     if explicit:
         return explicit
-    package = os.path.dirname(os.path.abspath(__file__))
-    program = os.path.dirname(package)
-    parts = {p.lower() for p in package.replace("\\", "/").split("/")}
-    if parts & {"site-packages", "dist-packages"}:
-        return None
+    from .version import program_dir
+    program = program_dir()
     if not os.access(program, os.W_OK):
         return None
     return os.path.join(program, LOG_NAME)
@@ -155,9 +152,12 @@ def fingerprint(model_dir, max_len, autocast_dtype):
 def read_log(path):
     """The log's entries, or [] if it is missing or unreadable.
 
-    An unreadable log is not an error: the worst case is one more calibration,
-    and the rewrite repairs the file.
+    An unreadable log is not an error: the worst case is one more calibration.
+    The next write keeps a damaged log aside and starts a new one (see
+    _write_entry); a file that MaterIA did not write is never replaced.
     """
+    if log_state(path) != "materia":
+        return []
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
@@ -184,30 +184,106 @@ def find_entry(entries, sha):
 def write_entry(path, entry):
     """Add or replace this fingerprint's entry; atomic, other entries kept.
 
-    Returns False if the log could not be written. On Windows a file that another
-    process has open (a second MaterIA run, a virus scanner) cannot be replaced;
-    the measurement is still good for this run, so that is a note, not a stop.
+    Returns (saved, note). `note` says what happened to a log that could not be
+    used, or why nothing was saved. On Windows a file that another process has
+    open (a second MaterIA run, a virus scanner) cannot be replaced; the
+    measurement is still good for this run, so that is a note, not a stop.
     """
     try:
-        _write_entry(path, entry)
-        return True
-    except OSError:
-        return False
+        return _write_entry(path, entry)
+    except OSError as exc:
+        return False, (f"could not write it ({exc.strerror or exc}); the file is in "
+                       f"use or the folder is read-only")
+
+
+LOG_ABOUT = ("MaterIA batch-size calibration. Each entry is valid only on hardware "
+             "matching its fingerprint; see materia_core/calibration.py.")
+
+
+# How every log MaterIA writes begins (json.dump with indent=2, see _write_entry).
+LOG_HEAD = '{\n  "format": 1,\n  "about": "MaterIA batch-size calibration'
+
+
+def log_state(path):
+    """'missing', 'materia' (a log MaterIA wrote), 'damaged' (MaterIA's log, cut
+    short or emptied by a crash) or 'foreign' (anything else, which is never
+    replaced).
+
+    'damaged' is decided narrowly, because a damaged log is moved aside and a new
+    one takes its name: the file must be named *.json and be empty or begin the
+    way MaterIA's log begins. A user's own calibration.json, a calibration.yaml
+    or a run's screen log (MATERIA_CALIBRATION_LOG=materia.log ... > materia.log)
+    is 'foreign'."""
+    if not os.path.exists(path):
+        return "missing"
+    if _is_screen_output(path):
+        return "foreign"
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except (OSError, ValueError):
+        return "foreign"
+    try:
+        data = json.loads(text)
+    except ValueError:
+        data = None
+    if (isinstance(data, dict) and data.get("format") == 1
+            and str(data.get("about", "")).startswith("MaterIA batch-size calibration")):
+        return "materia"
+    if data is None and path.lower().endswith(".json") and (
+            not text.strip() or text.startswith(LOG_HEAD)
+            or (len(text) >= len('{\n  "format": 1') and LOG_HEAD.startswith(text))):
+        return "damaged"
+    return "foreign"
+
+
+def _is_screen_output(path):
+    """True if `path` is the file this run's screen output goes to."""
+    import sys
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if os.path.samestat(os.fstat(stream.fileno()), os.stat(path)):
+                return True
+        except (AttributeError, OSError, ValueError):
+            pass
+    return False
+
+
+def is_materia_log(path):
+    """True if `path` does not exist yet or holds a calibration log MaterIA wrote."""
+    return log_state(path) in ("missing", "materia")
 
 
 def _write_entry(path, entry):
+    state = log_state(path)
+    if state == "foreign":
+        return False, (f"{path} is a file that MaterIA did not write, so MaterIA "
+                       f"leaves it alone; rename it, or set "
+                       f"MATERIA_CALIBRATION_LOG to another file")
+    note = None
+    if state == "damaged":
+        # A damaged file cannot be told apart from anyone else's, so it is kept,
+        # under a name that never overwrites an earlier one.
+        stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        aside = f"{path}.damaged-{stamp}"
+        n = 1
+        while os.path.exists(aside):
+            n += 1
+            aside = f"{path}.damaged-{stamp}-{n}"
+        os.replace(path, aside)
+        note = (f"MaterIA's old log could not be read (empty or cut short); it was kept "
+                f"as {aside}, and a new log was started")
     entries = [e for e in read_log(path)
                if e.get("fingerprint_sha256") != entry["fingerprint_sha256"]]
     entries.append(entry)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     tmp = f"{path}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump({"format": 1,
-                   "about": "MaterIA batch-size calibration. Each entry is valid "
-                            "only on hardware matching its fingerprint; see "
-                            "materia_core/calibration.py.",
-                   "entries": entries}, f, indent=2)
+        json.dump({"format": 1, "about": LOG_ABOUT, "entries": entries}, f, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, path)
+    return True, note
 
 
 def probe(model, device, max_len, autocast_dtype, vocab_size, say=print):
@@ -316,13 +392,15 @@ def plan_for(group, n_sentences, batch_size=None, recalibrate=False, quiet=False
     }
     if path is None:
         say(f"  calibration  chose {chosen} sentences at {group.max_len} tokens; not "
-            f"saved, because the launcher is installed where it should not write "
-            f"(set MATERIA_CALIBRATION_LOG to keep it)")
-    elif write_entry(path, entry):
-        say(f"  calibration  chose {chosen} sentences at {group.max_len} tokens; "
-            f"saved to {path}")
+            f"saved, because MaterIA's folder is read-only (set "
+            f"MATERIA_CALIBRATION_LOG to keep it)")
     else:
-        say(f"  calibration  chose {chosen} sentences at {group.max_len} tokens; "
-            f"could NOT save it to {path} (in use or read-only), so the next "
-            f"large run will measure again")
+        saved, note = write_entry(path, entry)
+        if saved:
+            say(f"  calibration  chose {chosen} sentences at {group.max_len} tokens; "
+                f"saved to {path}" + (f"\n  calibration  note: {note}" if note else ""))
+        else:
+            say(f"  calibration  chose {chosen} sentences at {group.max_len} tokens; "
+                f"could NOT save it to {path}: {note}. The next large run will "
+                f"measure again")
     return BatchPlan(MAX_BATCH, chosen * group.max_len, "calibrated now", sha, path)

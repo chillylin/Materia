@@ -1,13 +1,31 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "materia-launcher"
-version = "1.0.0"
+# The distribution is published on PyPI as MaterIA-SASB (`pip install MaterIA-SASB`);
+# the package it installs is still imported as `materia_core`, and its commands are
+# materia-large, materia-lite and materia-split.
+name = "MaterIA-SASB"
+# One source for the version: materia_core/version.py, which the manifests stamp.
+dynamic = ["version"]
 description = "Score sentences on the 26 SASB General Issue Categories and join them to the industry's material categories."
 requires-python = ">=3.9"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Lin Ma" }]
+keywords = ["SASB", "ESG", "materiality", "sustainability disclosure", "text analysis", "accounting"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Text Processing :: Linguistic",
+]
 
 # TWO hard requirements, and both are unavoidable: the model is a PyTorch
 # transformer, so you need PyTorch to run it and transformers to load it.
@@ -32,6 +50,12 @@ dependencies = [
     "transformers>=5.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/chillylin/Materia"
+Documentation = "https://github.com/chillylin/Materia#readme"
+"MaterIA-Large weights" = "https://doi.org/10.5281/zenodo.22005141"
+"MaterIA-Lite weights" = "https://doi.org/10.5281/zenodo.22005195"
+
 [project.optional-dependencies]
 # Only needed to READ or WRITE .xlsx. Saving as CSV from Excel avoids it entirely.
 excel = ["openpyxl>=3.1"]
@@ -46,7 +70,10 @@ materia-large = "materia_core.cli:main_large"
 materia-split = "materia_core.cli:main_split"
 
 [tool.setuptools]
-packages = ["materia_core"]
+packages = ["materia_core", "materia_core.data"]
+
+[tool.setuptools.dynamic]
+version = { attr = "materia_core.version.LAUNCHER_VERSION" }
 
 [tool.setuptools.package-data]
 materia_core = ["data/*.csv", "data/*.md"]
