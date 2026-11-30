@@ -95,6 +95,7 @@ correspondance (section 6).
 9. [Gros fichiers et grappes de calcul](#9-gros-fichiers-et-grappes-de-calcul)
 10. [En cas de problème](#10-en-cas-de-problème)
 11. [Pour un collègue qui lit le code](#11-pour-un-collègue-qui-lit-le-code)
+12. [Citation](#12-citation)
 
 ---
 

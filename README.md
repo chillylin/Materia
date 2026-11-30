@@ -87,6 +87,7 @@ in a `sics` column or through a lookup table (section 6).
 9. [Large files and clusters](#9-large-files-and-clusters)
 10. [When something goes wrong](#10-when-something-goes-wrong)
 11. [For a colleague who does read code](#11-for-a-colleague-who-does-read-code)
+12. [Citation](#12-citation)
 
 ---
 
